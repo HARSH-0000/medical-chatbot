@@ -20,8 +20,9 @@ load_dotenv()
 PINECONE_API_KEY=os.environ.get('PINECONE_API_KEY')
 GROQ_API_KEY=os.environ.get('GROQ_API_KEY')
 
-os.environ["PINECONE_API_KEY"] = PINECONE_API_KEY
-os.environ["GROQ_API_KEY"] = GROQ_API_KEY
+missing = [name for name, value in (("PINECONE_API_KEY", PINECONE_API_KEY), ("GROQ_API_KEY", GROQ_API_KEY)) if not value]
+if missing:
+    raise RuntimeError(f"Set {', '.join(missing)} in your environment or .env file before starting the app.")
 
 
 
@@ -41,14 +42,14 @@ crag_chain = build_crag_chain(retriever, chatModel)
 
 @app.route("/get",methods=["GET","POST"])
 def chat():
-    msg=request.form["msg"]
-    input=msg
-    print(input)
-    response=crag_chain.invoke({"question":msg,"max_retries":2})
+    msg = (request.form.get("msg") or "").strip()
+    if not msg:
+        return "Please type a question.", 400
+    response = crag_chain.invoke({"question": msg, "max_retries": 2})
     print("Response:",response["generation"])
     return str(response["generation"])
 
 
 
 if __name__=='__main__':
-    app.run(host="0.0.0.0",port=8080,debug=True)
+    app.run(host="0.0.0.0", port=8080, debug=os.environ.get("FLASK_DEBUG") == "1")

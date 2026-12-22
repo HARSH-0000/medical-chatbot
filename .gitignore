@@ -12,4 +12,4 @@ data/
 .env
 *.env
 .dockerignore
-CRAG_EXPLAINED.md
+CRAG_EXPLAINED.md*.egg-info/
